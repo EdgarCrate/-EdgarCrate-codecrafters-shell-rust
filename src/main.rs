@@ -28,7 +28,7 @@ fn main() {
                         if is_built_in(c) {
                             println!("{} is a shell builtin", c)
                         } else {
-                            println!("{} invalid command not found", c)
+                            println!("{}: not found", c)
                         }
                     }
                 }
