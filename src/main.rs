@@ -22,10 +22,29 @@ fn main() {
                 "echo" => {
                     println!("{}", msg);
                 }
+                "type" => {
+                    let command_argument = args.iter().next();
+                    if let Some(c) = command_argument {
+                        if is_built_in(c) {
+                            println!("{} is a shell builtin", c)
+                        } else {
+                            println!("{} invalid command not found", c)
+                        }
+                    }
+                }
                 _ => println!("{}: command not found", c),
             };
         } else {
             continue;
         }
+    }
+}
+
+fn is_built_in(command: &str) -> bool {
+    match command {
+        "type" => true,
+        "exit" => true,
+        "echo" => true,
+        _ => false,
     }
 }
