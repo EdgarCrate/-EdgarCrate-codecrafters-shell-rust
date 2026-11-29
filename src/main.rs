@@ -1,5 +1,32 @@
 use std::io::{self, Write, stdin};
 
+use crate::SupportedCommands::UnsupportedCommand;
+
+#[derive(PartialEq)]
+enum SupportedCommands {
+    Exit,
+    Echo,
+    Type,
+    UnsupportedCommand,
+}
+
+impl SupportedCommands {
+    fn from(c: &str) -> SupportedCommands {
+        match c {
+            "echo" => SupportedCommands::Echo,
+            "exit" => SupportedCommands::Exit,
+            "type" => SupportedCommands::Type,
+            _ => SupportedCommands::UnsupportedCommand,
+        }
+    }
+    fn is_builtin(command: SupportedCommands) -> bool {
+        if command == UnsupportedCommand {
+            return false;
+        }
+        return true;
+    }
+}
+
 fn main() {
     loop {
         print!("$ ");
@@ -13,38 +40,33 @@ fn main() {
 
         let user_input = user_input.trim();
         let mut input_parts = user_input.split_whitespace();
-        let command = input_parts.next();
-        if let Some(c) = command {
-            let args: Vec<&str> = input_parts.collect();
-            let msg = args.join(" ");
-            match c {
-                "exit" => break,
-                "echo" => {
-                    println!("{}", msg);
-                }
-                "type" => {
-                    let command_argument = args.iter().next();
-                    if let Some(c) = command_argument {
-                        if is_built_in(c) {
-                            println!("{} is a shell builtin", c)
-                        } else {
-                            println!("{}: not found", c)
-                        }
-                    }
-                }
-                _ => println!("{}: command not found", c),
-            };
-        } else {
+        let command_string = input_parts.next();
+        if let None = command_string {
             continue;
         }
-    }
-}
+        let command_value = command_string.expect("Command should have a value already");
+        let command = SupportedCommands::from(command_value);
+        let args: Vec<&str> = input_parts.collect();
 
-fn is_built_in(command: &str) -> bool {
-    match command {
-        "type" => true,
-        "exit" => true,
-        "echo" => true,
-        _ => false,
+        match command {
+            SupportedCommands::UnsupportedCommand => {
+                println!("{}: command not found", command_value)
+            }
+            SupportedCommands::Echo => {
+                println!("{}", args.join(" "))
+            }
+            SupportedCommands::Type => {
+                let command_argument = args.iter().next();
+                if let Some(c) = command_argument {
+                    let command_argument = SupportedCommands::from(c);
+                    if SupportedCommands::is_builtin(command_argument) {
+                        println!("{} is a shell builtin", c)
+                    } else {
+                        println!("{}: not found", c)
+                    }
+                }
+            }
+            SupportedCommands::Exit => break,
+        }
     }
 }
