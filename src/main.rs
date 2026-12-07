@@ -47,12 +47,13 @@ fn read_path() -> Result<String, env::VarError> {
 fn type_functionality(name: &str) -> Option<String> {
     let paths = read_path().unwrap();
     let list_of_paths = env::split_paths(&paths);
-    let openable = list_of_paths.into_iter().filter(|p| p.try_exists().is_ok());
-    let mut openable = openable
+
+    let openable = list_of_paths
         .into_iter()
-        .filter(|p| p.is_file() && p.file_name() == Some(std::ffi::OsStr::new(name)));
-    println!("{}", name);
-    if let Some(item) = openable.next() {
+        .map(|dir| dir.join(name))
+        .find(|p| p.is_file());
+
+    if let Some(item) = openable {
         let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
         if let Some(ext) = item.extension().and_then(|e| e.to_str()) {
             let dot_ext = format!(".{}", ext);
