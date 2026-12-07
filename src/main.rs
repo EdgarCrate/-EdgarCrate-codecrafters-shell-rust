@@ -51,8 +51,7 @@ fn type_functionality(name: &str) -> Option<String> {
     let mut openable = openable
         .into_iter()
         .filter(|p| p.is_file() && p.file_name() == Some(std::ffi::OsStr::new(name)));
-    println!("{:?}", openable.next().unwrap());
-
+    println!("{}", name);
     if let Some(item) = openable.next() {
         let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
         if let Some(ext) = item.extension().and_then(|e| e.to_str()) {
