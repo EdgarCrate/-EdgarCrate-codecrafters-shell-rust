@@ -47,8 +47,6 @@ fn read_path() -> Result<String, env::VarError> {
 fn type_functionality(name: &str) -> Option<String> {
     let paths = read_path().unwrap();
     let list_of_paths = env::split_paths(&paths);
-    println!("{:?}", list_of_paths);
-
     let openable = list_of_paths.into_iter().filter(|p| p.try_exists().is_ok());
     let mut openable = openable
         .into_iter()
@@ -69,7 +67,6 @@ fn type_functionality(name: &str) -> Option<String> {
         }
     } else {
         return None;
-        // println!("{}: not found", name);
     }
     return None;
 }
