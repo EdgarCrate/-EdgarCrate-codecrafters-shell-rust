@@ -47,6 +47,7 @@ fn read_path() -> Result<String, env::VarError> {
 fn is_executable(p: &Path) -> bool {
     println!("{:?}", p);
     if !p.is_file() {
+        println!("{:?} is not a file", p);
         return false;
     }
     let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
