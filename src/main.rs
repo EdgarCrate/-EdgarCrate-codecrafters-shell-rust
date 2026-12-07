@@ -1,6 +1,6 @@
-use std::io::{self, Write, stdin};
-
 use crate::SupportedCommands::UnsupportedCommand;
+use std::io::{self, Write, stdin};
+use std::path::{Path, PathBuf};
 
 #[derive(PartialEq)]
 enum SupportedCommands {
@@ -44,6 +44,24 @@ fn read_path() -> Result<String, env::VarError> {
     env::var("PATH")
 }
 
+fn is_executable(p: &Path) -> bool {
+    if !p.is_file() {
+        return false;
+    }
+    let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
+    if let Some(ext) = p.extension().and_then(|e| e.to_str()) {
+        let dot_ext = format!(".{}", ext);
+        let is_executable = pathext
+            .split(';')
+            .any(|allowed| allowed.eq_ignore_ascii_case(&dot_ext));
+        if is_executable {
+            return true;
+        }
+        return false;
+    }
+    false
+}
+
 fn type_functionality(name: &str) -> Option<String> {
     let paths = read_path().unwrap();
     let list_of_paths = env::split_paths(&paths);
@@ -51,25 +69,13 @@ fn type_functionality(name: &str) -> Option<String> {
     let openable = list_of_paths
         .into_iter()
         .map(|dir| dir.join(name))
-        .find(|p| p.is_file());
+        .find(|p| is_executable(p));
 
     if let Some(item) = openable {
-        let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
-        if let Some(ext) = item.extension().and_then(|e| e.to_str()) {
-            let dot_ext = format!(".{}", ext);
-            let is_executable = pathext
-                .split(';')
-                .any(|allowed| allowed.eq_ignore_ascii_case(&dot_ext));
-            if is_executable {
-                return Some(item.display().to_string());
-            } else {
-                return None;
-            }
-        }
-    } else {
-        return None;
+        return Some(item.display().to_string());
     }
-    return None;
+
+    None
 }
 
 #[cfg(test)]
