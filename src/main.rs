@@ -45,6 +45,7 @@ fn read_path() -> Result<String, env::VarError> {
 }
 
 fn is_executable(p: &Path) -> bool {
+    println!("{:?}", p);
     if !p.is_file() {
         return false;
     }
