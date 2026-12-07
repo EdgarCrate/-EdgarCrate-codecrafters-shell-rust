@@ -51,16 +51,13 @@ fn is_executable(p: &Path) -> bool {
 
     let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
     if let Some(ext) = p.extension().and_then(|e| e.to_str()) {
-        let dot_ext = format!(".{}", ext);
+        let dot_ext = format!(".{}", ext).to_uppercase();
         let is_executable = pathext
             .split(';')
             .any(|allowed| allowed.eq_ignore_ascii_case(&dot_ext));
         if is_executable {
-            println!("something is executable");
-
             return true;
         }
-        println!("Nothing is executable");
         return false;
     }
     false
