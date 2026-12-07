@@ -56,6 +56,8 @@ fn is_executable(p: &Path) -> bool {
             .split(';')
             .any(|allowed| allowed.eq_ignore_ascii_case(&dot_ext));
         if is_executable {
+            println!("something is executable");
+
             return true;
         }
         println!("Nothing is executable");
