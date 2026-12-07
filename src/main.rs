@@ -1,7 +1,7 @@
 use std::{
     env::SplitPaths,
     io::{self, Write, stdin},
-    path::PathBuf,
+    path::{self, PathBuf},
 };
 
 use crate::SupportedCommands::UnsupportedCommand;
@@ -50,6 +50,7 @@ fn read_path() -> Result<String, env::VarError> {
 
 fn type_functionality(name: &str) -> Option<String> {
     let paths = read_path().unwrap();
+    println!("{:?}", paths);
     let list_of_paths = env::split_paths(&paths);
     let openable = list_of_paths.into_iter().filter(|p| p.try_exists().is_ok());
     let mut openable = openable
