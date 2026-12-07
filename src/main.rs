@@ -44,24 +44,32 @@ fn read_path() -> Result<String, env::VarError> {
     env::var("PATH")
 }
 
-fn is_executable(p: &Path) -> bool {
-    if !p.is_file() {
+fn is_executable(path: &Path) -> bool {
+    if !path.is_file() {
         return false;
     }
 
-    let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
-    println!("{:?}", p.extension().unwrap());
-    if let Some(ext) = p.extension().and_then(|e| e.to_str()) {
-        let dot_ext = format!(".{}", ext).to_uppercase();
-        let is_executable = pathext
-            .split(';')
-            .any(|allowed| allowed.eq_ignore_ascii_case(&dot_ext));
-        if is_executable {
-            return true;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(metadata) = path.metadata() {
+            return metadata.permissions().mode() & 0o111 != 0;
         }
-        return false;
+        false
     }
-    false
+
+    #[cfg(windows)]
+    {
+        let pathext =
+            std::env::var("PATHEXT").unwrap_or_else(|_| ".EXE;.BAT;.CMD;.COM".to_string());
+        if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+            let dot_ext = format!(".{}", ext).to_uppercase();
+            return pathext
+                .split(';')
+                .any(|allowed| allowed.trim().eq_ignore_ascii_case(&dot_ext));
+        }
+        false
+    }
 }
 
 fn type_functionality(name: &str) -> Option<String> {
