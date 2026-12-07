@@ -48,6 +48,8 @@ fn is_executable(p: &Path) -> bool {
     if !p.is_file() {
         println!("{:?} is not a file", p);
         return false;
+    } else {
+        println!("{:?} is  a file", p);
     }
     let pathext = env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
     if let Some(ext) = p.extension().and_then(|e| e.to_str()) {
