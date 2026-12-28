@@ -36,7 +36,7 @@ fn main() {
                 let path_from_custom_executable = find_executable_in_path(command_value);
                 if let Some(_) = path_from_custom_executable {
                     let program_output = run_external_program(&command_value, &args);
-                    println!("{}", program_output)
+                    print!("{}", program_output)
                 } else {
                     println!("{}: command not found", command_value)
                 }
