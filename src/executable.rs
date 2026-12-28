@@ -33,7 +33,7 @@ pub fn is_executable(path: &Path) -> bool {
     }
 }
 
-pub fn run_external_program(program_path: &PathBuf, args: &Vec<String>) -> String {
+pub fn run_external_program(program_path: &str, args: &Vec<String>) -> String {
     let output = process::Command::new(program_path)
         .args(args)
         .output()

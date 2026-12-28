@@ -34,8 +34,8 @@ fn main() {
         match command.directive {
             SupportedCommands::UnsupportedCommand => {
                 let path_from_custom_executable = find_executable_in_path(command_value);
-                if let Some(program_path) = path_from_custom_executable {
-                    let program_output = run_external_program(&program_path, &args);
+                if let Some(_) = path_from_custom_executable {
+                    let program_output = run_external_program(&command_value, &args);
                     println!("{}", program_output)
                 }
                 println!("{}: command not found", command_value)
