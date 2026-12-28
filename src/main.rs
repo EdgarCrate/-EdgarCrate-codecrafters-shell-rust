@@ -37,8 +37,9 @@ fn main() {
                 if let Some(_) = path_from_custom_executable {
                     let program_output = run_external_program(&command_value, &args);
                     println!("{}", program_output)
+                } else {
+                    println!("{}: command not found", command_value)
                 }
-                println!("{}: command not found", command_value)
             }
             SupportedCommands::Echo => {
                 println!("{}", command.args.join(" "))
