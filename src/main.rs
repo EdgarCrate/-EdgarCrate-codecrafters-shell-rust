@@ -1,6 +1,7 @@
 use codecrafters_shell::{
-    builtins::run_type,
+    builtins::{find_executable_in_path, run_type},
     commands::{Command, SupportedCommands},
+    executable::run_external_program,
 };
 use std::io::{self, Write, stdin};
 
@@ -18,16 +19,25 @@ fn main() {
         let user_input = user_input.trim();
         let mut input_parts = user_input.split_whitespace();
         let command_string = input_parts.next();
+
+        // if the given pseudo command does not have any arguments we should do nothing but skip
         if let None = command_string {
             continue;
         }
+        // here we should improve the flow since we have already checked that the values is not none
         let command_value = command_string.expect("Command should have a value already");
+
         let command = SupportedCommands::from(command_value);
         let args: Vec<String> = input_parts.into_iter().map(|i| i.to_string()).collect();
-        let command = Command::new(command, args);
+        let command = Command::new(command, args.clone());
 
         match command.directive {
             SupportedCommands::UnsupportedCommand => {
+                let path_from_custom_executable = find_executable_in_path(command_value);
+                if let Some(program_path) = path_from_custom_executable {
+                    let program_output = run_external_program(&program_path, &args);
+                    println!("{}", program_output)
+                }
                 println!("{}: command not found", command_value)
             }
             SupportedCommands::Echo => {

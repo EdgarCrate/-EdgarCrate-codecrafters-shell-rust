@@ -1,5 +1,5 @@
-use std::env;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::{env, process};
 
 pub fn read_path() -> Result<String, env::VarError> {
     env::var("PATH")
@@ -31,4 +31,13 @@ pub fn is_executable(path: &Path) -> bool {
         }
         false
     }
+}
+
+pub fn run_external_program(program_path: &PathBuf, args: &Vec<String>) -> String {
+    let output = process::Command::new(program_path)
+        .args(args)
+        .output()
+        .expect("Error getting output");
+    let output = output.stdout;
+    String::from_utf8(output).expect("error while converting")
 }
